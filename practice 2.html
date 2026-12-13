@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forget Your Wife Chop Bar — POS</title>
+  <style>
+    :root {
+      --green: #174b35;
+      --green-2: #246b4d;
+      --lime: #d4ef71;
+      --cream: #f6f3ea;
+      --white: #ffffff;
+      --ink: #1d2923;
+      --muted: #68766f;
+      --line: #dde4df;
+      --orange: #ef8d35;
+      --red: #be4b4b;
+      --yellow: #f6d365;
+      --shadow: 0 12px 35px rgba(24, 58, 43, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: var(--cream); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    #loginScreen {
+      min-height: 100vh; display: grid; grid-template-columns: 1.08fr .92fr;
+      background: var(--green);
+    }
+    .login-brand { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 48px 54px; color: white; overflow: hidden; }
+    .login-brand::after { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; border: 90px solid rgba(212,239,113,.12); right: -280px; bottom: -260px; }
+    .brand-logo { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .02em; }
+    .brand-mark { width: 44px; height: 44px; border-radius: 12px; background: var(--lime); color: var(--green); display: grid; place-items: center; font-size: 25px; }
+    .login-copy { position: relative; z-index: 1; max-width: 560px; }
+    .login-copy h1 { margin: 0 0 18px; font-family: Georgia, serif; font-size: clamp(48px, 6vw, 82px); line-height: .96; }
+    .login-copy p { color: #dbe8df; font-size: 18px; line-height: 1.7; }
+    .login-panel { margin: 20px; border-radius: 28px; background: var(--white); display: grid; place-items: center; }
+    .login-card { width: min(390px, calc(100% - 48px)); }
+    .login-card h2 { font-size: 34px; margin: 0 0 8px; }
+    .login-card > p { color: var(--muted); margin: 0 0 30px; }
+    label { display: block; font-size: 13px; font-weight: 750; margin: 16px 0 8px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; background: white; color: var(--ink); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--green-2); box-shadow: 0 0 0 3px rgba(36,107,77,.10); }
+    .login-card .primary { width: 100%; margin-top: 22px; height: 50px; }
+    .login-hint { margin-top: 18px !important; font-size: 12px; text-align: center; }
+
+    #app { min-height: 100vh; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; width: 218px; background: var(--green); color: white; padding: 24px 18px; display: flex; flex-direction: column; z-index: 20; }
+    .sidebar .brand-logo { margin: 4px 8px 34px; font-size: 13px; }
+    .nav-item { border: 0; background: transparent; color: #c7d7ce; width: 100%; height: 46px; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; gap: 12px; margin: 3px 0; text-align: left; }
+    .nav-item.active { background: var(--lime); color: var(--green); font-weight: 800; }
+    .nav-item:hover:not(.active) { background: rgba(255,255,255,.08); color: white; }
+    .nav-icon { width: 22px; text-align: center; }
+    .sidebar-bottom { margin-top: auto; }
+    .worker { display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.12); padding: 18px 8px 4px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--lime); color: var(--green); display: grid; place-items: center; font-weight: 900; }
+    .worker small { color: #bdcfc4; display: block; }
+
+    .main { margin-left: 218px; min-height: 100vh; }
+    .topbar { height: 76px; background: white; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; position: sticky; top: 0; z-index: 15; }
+    .topbar h2 { margin: 0; font-size: 21px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .primary, .secondary, .danger { border: 0; border-radius: 9px; padding: 11px 16px; font-weight: 800; }
+    .primary { background: var(--green); color: white; }
+    .primary:hover { background: var(--green-2); }
+    .secondary { background: #edf2ee; color: var(--green); }
+    .danger { background: #fdeaea; color: var(--red); }
+    .content { padding: 24px 28px 40px; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .pos-layout { display: grid; grid-template-columns: minmax(0, 1fr) 345px; gap: 22px; }
+    .panel { background: white; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 3px 16px rgba(30,65,48,.04); }
+    .menu-toolbar { display: flex; gap: 10px; align-items: center; padding: 14px; }
+    .search { max-width: 260px; }
+    .tabs { display: flex; gap: 5px; margin-left: auto; }
+    .tab { border: 0; background: #edf2ee; color: var(--muted); border-radius: 8px; padding: 9px 12px; font-weight: 750; }
+    .tab.active { background: var(--lime); color: var(--green); }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 12px; padding: 0 14px 14px; }
+    .food-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; transition: .15s; }
+    .food-card:hover { border-color: #93b9a5; transform: translateY(-2px); }
+    .food-card.unavailable { opacity: .55; }
+    .food-top { display: flex; justify-content: space-between; gap: 8px; }
+    .food-name { font-size: 14px; font-weight: 850; }
+    .food-type { font-size: 10px; color: var(--muted); background: #f1f4f2; border-radius: 20px; padding: 4px 7px; white-space: nowrap; }
+    .food-bottom { display: flex; justify-content: space-between; align-items: end; margin-top: 14px; }
+    .price { font-size: 17px; font-weight: 900; color: var(--green); }
+    .add-btn { width: 34px; height: 34px; border: 0; border-radius: 8px; background: var(--lime); color: var(--green); font-size: 20px; font-weight: 900; }
+    .add-btn:disabled { cursor: not-allowed; opacity: .5; }
+    .cart { height: calc(100vh - 124px); position: sticky; top: 100px; display: flex; flex-direction: column; }
+    .cart-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .cart-head h3 { margin: 0; }
+    .cart-items { flex: 1; overflow: auto; padding: 8px 18px; }
+    .cart-empty { text-align: center; color: var(--muted); padding: 60px 20px; }
+    .cart-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid #edf0ed; }
+    .cart-name { font-size: 13px; font-weight: 800; }
+    .qty { display: flex; align-items: center; gap: 7px; margin-top: 7px; }
+    .qty button { width: 24px; height: 24px; border: 1px solid var(--line); background: white; border-radius: 6px; }
+    .cart-price { font-weight: 900; font-size: 13px; }
+    .cart-foot { border-top: 1px solid var(--line); padding: 14px 18px; }
+    .cart-payment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .cart-payment label { margin: 0 0 5px; font-size: 11px; }
+    .cart-payment input, .cart-payment select { padding: 9px 10px; }
+    .total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 900; margin: 10px 0 14px; }
+    .checkout { width: 100%; height: 48px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 750; }
+    .stat-value { font-size: 25px; font-weight: 900; margin-top: 7px; }
+    .stat-value.green { color: var(--green); }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    td { padding: 14px 16px; border-bottom: 1px solid #edf0ed; font-size: 13px; }
+    .badge { display: inline-block; border-radius: 20px; padding: 5px 9px; font-size: 11px; font-weight: 800; }
+    .badge.pending { background: #fff1c8; color: #846300; }
+    .badge.paid, .badge.available { background: #daf1e4; color: #246b4d; }
+    .badge.preparing { background: #e5ecfa; color: #3e5c96; }
+    .badge.unavailable { background: #f5dfdf; color: var(--red); }
+
+    .cost-layout { display: grid; grid-template-columns: 360px 1fr; gap: 18px; }
+    .form-panel { padding: 18px; }
+    .form-panel h3 { margin: 0 0 4px; }
+    .form-panel > p { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cost-panel { padding: 18px; }
+    .profit-ok { color: var(--green); font-weight: 900; }
+    .profit-loss { color: var(--red); font-weight: 900; }
+
+    .availability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .availability-card { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .switch { position: relative; width: 44px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #bdc7c0; border-radius: 20px; transition: .2s; }
+    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .2s; }
+    .switch input:checked + .slider { background: var(--green-2); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10,30,21,.58); z-index: 50; display: grid; place-items: center; padding: 20px; }
+    .modal { background: white; border-radius: 16px; width: min(520px, 100%); max-height: 90vh; overflow: auto; box-shadow: var(--shadow); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .modal-head h3 { margin: 0; }
+    .close { border: 0; background: #edf2ee; width: 32px; height: 32px; border-radius: 50%; }
+    .modal-body { padding: 20px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+
+    .online-link { color: var(--green); text-decoration: none; font-weight: 800; font-size: 12px; }
+    .toast { position: fixed; right: 24px; bottom: 24px; background: var(--ink); color: white; padding: 13px 16px; border-radius: 10px; z-index: 100; box-shadow: var(--shadow); }
+    .receipt-preview { max-width: 360px; margin: 0 auto; border: 1px dashed #9baaa1; padding: 20px; font-family: "Courier New", monospace; background: white; }
+    .receipt-preview h3, .receipt-preview .receipt-total { text-align: center; }
+    .receipt-preview h3 { margin: 4px 0; }
+    .receipt-preview .center { text-align: center; }
+    .receipt-preview hr { border: 0; border-top: 1px dashed #839087; }
+    .receipt-line { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0; }
+    .print-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 1050px) {
+      .menu-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cost-layout { grid-template-columns: 1fr; }
+      .availability-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 68px; padding: 18px 9px; }
+      .sidebar .brand-logo span:last-child, .nav-item span:last-child, .worker div:last-child { display: none; }
+      .sidebar .brand-logo { margin: 4px 2px 28px; }
+      .nav-item { justify-content: center; padding: 0; }
+      .worker { justify-content: center; padding-left: 0; padding-right: 0; }
+      .main { margin-left: 68px; }
+      .topbar { padding: 0 14px; }
+      .content { padding: 14px; }
+      .pos-layout { grid-template-columns: 1fr; }
+      .cart { height: auto; position: static; }
+      .menu-grid, .availability-grid { grid-template-columns: 1fr 1fr; }
+      .login-brand { display: none; }
+      #loginScreen { grid-template-columns: 1fr; }
+      .login-panel { margin: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginScreen">
+    <div class="login-brand">
+      <div class="brand-logo"><div class="brand-mark">F</div><span>FORGET YOUR WIFE CHOP BAR</span></div>
+      <div class="login-copy">
+        <h1>Good food.<br>Good people.</h1>
+        <p>Manage orders, sales and kitchen availability from one simple place.</p>
+      </div>
+      <small>© 2026 Forget Your Wife Chop Bar</small>
+    </div>
+    <div class="login-panel">
+      <form class="login-card" id="loginForm">
+        <h2>Welcome back</h2>
+        <p>Sign in to your workspace</p>
+        <label for="username">Username</label>
+        <input id="username" value="admin" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" value="1234" autocomplete="current-password" required>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="login-hint">Demo login: admin / 1234</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <aside class="sidebar">
+      <div class="brand-logo"><div class="brand-mark">F</div><span>FORGET YOUR WIFE</span></div>
+      <nav>
+        <button class="nav-item active" data-page="pos"><span class="nav-icon">▦</span><span>Point of Sale</span></button>
+        <button class="nav-item" data-page="sales"><span class="nav-icon">◫</span><span>Sales</span></button>
+        <button class="nav-item" data-page="orders"><span class="nav-icon">↗</span><span>Online Orders</span></button>
+        <button class="nav-item" data-page="costs"><span class="nav-icon">₵</span><span>Cost & Profit</span></button>
+        <button class="nav-item" data-page="receipts"><span class="nav-icon">▤</span><span>Receipts</span></button>
+        <button class="nav-item" data-page="availability"><span class="nav-icon">✓</span><span>Availability</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="logoutBtn"><span class="nav-icon">↪</span><span>Log out</span></button>
+        <div class="worker"><div class="avatar">A</div><div><strong>Admin</strong><small>Manager</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2 id="pageTitle">Point of Sale</h2>
+        <div class="top-actions">
+          <a class="online-link" href="#" id="onlinePageLink">Open Online Page ↗</a>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page active" id="posPage">
+          <div class="pos-layout">
+            <div class="panel">
+              <div class="menu-toolbar">
+                <input class="search" id="menuSearch" placeholder="Search menu...">
+                <div class="tabs">
+                  <button class="tab active" data-filter="All">All</button>
+                  <button class="tab" data-filter="Ghanaian">Ghanaian</button>
+                  <button class="tab" data-filter="Foreign">Foreign</button>
+                </div>
+              </div>
+              <div class="menu-grid" id="menuGrid"></div>
+            </div>
+            <aside class="panel cart">
+              <div class="cart-head"><h3>Current Order</h3><button class="secondary" id="clearCart">Clear</button></div>
+              <div class="cart-items" id="cartItems"></div>
+              <div class="cart-foot">
+                <div class="cart-payment">
+                  <div><label for="posCustomerName">Customer name</label><input id="posCustomerName" placeholder="Walk-in customer"></div>
+                  <div><label>Total to pay</label><input id="checkoutTotalPreview" value="GH₵0.00" readonly></div>
+                </div>
+                <div class="total"><span>Total</span><span id="cartTotal">GH₵0.00</span></div>
+                <button class="primary checkout" id="checkoutBtn">Complete Sale</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="salesPage">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">TODAY'S SALES</div><div class="stat-value green" id="todaySales">GH₵0.00</div></div>
+            <div class="stat"><div class="stat-label">POS SALES</div><div class="stat-value" id="posSales">GH₵0.00</div></div>
+            <div class="stat"><div class="stat-label">ONLINE SALES</div><div class="stat-value" id="counterOnlineSales">GH₵0.00</div></div>
+            <div class="stat"><div class="stat-label">ORDERS TODAY</div><div class="stat-value" id="todayOrders">0</div></div>
+            <div class="stat"><div class="stat-label">TOTAL PROFIT</div><div class="stat-value" id="totalProfit">GH₵0.00</div></div>
+            <div class="stat"><div class="stat-label">CUSTOMERS</div><div class="stat-value" id="customerCount">0</div></div>
+          </div>
+          <div class="panel table-wrap">
+            <table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Profit</th><th>Source</th><th>Payment</th><th>Status</th><th>Time</th><th>Receipt</th></tr></thead>
+              <tbody id="salesTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="ordersPage">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">PENDING ORDERS</div><div class="stat-value" id="pendingCount">0</div></div>
+            <div class="stat"><div class="stat-label">VERIFIED ORDERS</div><div class="stat-value" id="verifiedCount">0</div></div>
+            <div class="stat"><div class="stat-label">RETURNING CUSTOMERS</div><div class="stat-value" id="returningCount">0</div></div>
+            <div class="stat"><div class="stat-label">ONLINE SALES</div><div class="stat-value" id="onlineSales">GH₵0.00</div></div>
+          </div>
+          <div class="panel table-wrap">
+            <table>
+              <thead><tr><th>Order</th><th>Customer</th><th>Customer No.</th><th>Items</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="costsPage">
+          <div class="cost-layout">
+            <div class="panel form-panel">
+              <h3>Daily Preparation Cost</h3>
+              <p>Enter the cost of ingredients and preparation.</p>
+              <label>Batch / Dish name</label>
+              <input id="costName" placeholder="e.g. Jollof rice batch">
+              <div class="form-row">
+                <div><label>Cost (GH₵)</label><input id="costAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                <div><label>Date</label><input id="costDate" type="date"></div>
+              </div>
+              <button class="primary" id="addCostBtn" style="margin-top:14px;width:100%">Record Cost</button>
+            </div>
+            <div class="panel cost-panel table-wrap">
+              <table>
+                <thead><tr><th>Batch</th><th>Date</th><th>Preparation Cost</th><th>Sales Covered</th><th>Profit</th></tr></thead>
+                <tbody id="costTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="page" id="receiptsPage">
+          <div class="stats">
+            <div class="stat"><div class="stat-label">TOTAL RECEIPTS</div><div class="stat-value" id="receiptCount">0</div></div>
+            <div class="stat"><div class="stat-label">TODAY'S RECEIPTS</div><div class="stat-value" id="todayReceiptCount">0</div></div>
+          </div>
+          <div class="panel table-wrap">
+            <table>
+              <thead><tr><th>Receipt</th><th>Order</th><th>Customer</th><th>Total</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody id="receiptsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="page" id="availabilityPage">
+          <div class="availability-grid" id="availabilityGrid"></div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <div class="modal-backdrop hidden" id="posCheckoutModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Complete POS Sale</h3><button class="close" data-close="posCheckoutModal">×</button></div>
+      <div class="modal-body">
+        <div class="total" style="margin-top:0"><span>Amount due</span><span id="checkoutAmount">GH₵0.00</span></div>
+        <label for="posPaymentMethod">Payment method</label>
+        <select id="posPaymentMethod">
+          <option>Cash</option>
+          <option>Mobile Money</option>
+          <option>Card</option>
+        </select>
+      </div>
+      <div class="modal-foot">
+        <button class="secondary" data-close="posCheckoutModal">Cancel</button>
+        <button class="primary" id="confirmPosSale">Complete & Create Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="onlineModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Place an Online Order</h3><button class="close" data-close="onlineModal">×</button></div>
+      <div class="modal-body">
+        <label>Your name or nickname</label>
+        <input id="onlineName" placeholder="How should we call you?">
+        <label>Phone number</label>
+        <input id="onlinePhone" placeholder="024 XXX XXXX">
+        <label>Choose a dish</label>
+        <select id="onlineFood"></select>
+        <label>Quantity</label>
+        <input id="onlineQty" type="number" min="1" value="1">
+        <label>Payment method</label>
+        <select id="onlineOrderPayment"><option>Mobile Money</option><option>Cash</option><option>Card</option></select>
+        <label>Delivery or collection note</label>
+        <textarea id="onlineNote" rows="3" placeholder="Address or collection details"></textarea>
+      </div>
+      <div class="modal-foot"><button class="secondary" data-close="onlineModal">Close</button><button class="primary" id="submitOnlineOrder">Submit Order</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="verifyModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Verify Online Payment</h3><button class="close" data-close="verifyModal">×</button></div>
+      <div class="modal-body">
+        <input id="verifyOrderId" type="hidden">
+        <label>Payment method received</label>
+        <select id="onlinePaymentMethod"><option>Cash</option><option>Mobile Money</option><option>Card</option></select>
+      </div>
+      <div class="modal-foot"><button class="secondary" data-close="verifyModal">Cancel</button><button class="primary" id="confirmVerify">Verify & Add Sale</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="receiptModal">
+    <div class="modal">
+      <div class="modal-head"><h3>Customer Receipt</h3><button class="close" data-close="receiptModal">×</button></div>
+      <div class="modal-body"><div class="receipt-preview" id="printReceipt"></div></div>
+      <div class="print-actions"><button class="secondary" data-close="receiptModal">Close</button><button class="primary" id="printReceiptBtn">Print Receipt</button></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const menuItems = [
+      { id: 1, name: "Jollof Rice & Chicken", price: 55, type: "Ghanaian", available: true },
+      { id: 2, name: "Waakye with Wele", price: 35, type: "Ghanaian", available: true },
+      { id: 3, name: "Fufu & Light Soup", price: 60, type: "Ghanaian", available: true },
+      { id: 4, name: "Banku & Tilapia", price: 75, type: "Ghanaian", available: true },
+      { id: 5, name: "Kenkey & Fried Fish", price: 45, type: "Ghanaian", available: true },
+      { id: 6, name: "Tuo Zaafi", price: 40, type: "Ghanaian", available: true },
+      { id: 7, name: "Fried Rice & Chicken", price: 55, type: "Foreign", available: true },
+      { id: 8, name: "Spaghetti Bolognese", price: 48, type: "Foreign", available: true },
+      { id: 9, name: "Grilled Chicken & Chips", price: 65, type: "Foreign", available: true },
+      { id: 10, name: "Chicken Burger", price: 50, type: "Foreign", available: true },
+      { id: 11, name: "Shawarma", price: 42, type: "Foreign", available: true },
+      { id: 12, name: "Fried Rice & Tilapia", price: 70, type: "Foreign", available: true }
+    ];
+
+    let cart = [];
+    let activeFilter = "All";
+    let customers = JSON.parse(localStorage.getItem("fyw_customers") || "{}");
+    let sales = JSON.parse(localStorage.getItem("fyw_sales") || "[]");
+    let onlineOrders = JSON.parse(localStorage.getItem("fyw_online_orders") || "[]");
+    let costs = JSON.parse(localStorage.getItem("fyw_costs") || "[]");
+    let receipts = JSON.parse(localStorage.getItem("fyw_receipts") || "[]");
+    let availability = JSON.parse(localStorage.getItem("fyw_availability") || "{}");
+
+    menuItems.forEach(item => { if (availability[item.id] !== undefined) item.available = availability[item.id]; });
+    const today = () => new Date().toISOString().slice(0, 10);
+    const money = value => "GH₵" + Number(value || 0).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function createReceipt(sale) {
+      const receipt = {
+        id: Date.now(),
+        number: "RCP-" + String(receipts.length + 1).padStart(5, "0"),
+        saleId: sale.id,
+        orderNumber: sale.number,
+        customerName: sale.customerName,
+        customerNumber: sale.customerNumber,
+        items: sale.items,
+        total: sale.total,
+        paymentMethod: sale.paymentMethod,
+        source: sale.source,
+        date: sale.date,
+        time: sale.time
+      };
+      receipts.push(receipt);
+      save();
+      renderReceipts();
+      return receipt;
+    }
+    function receiptHtml(receipt) {
+      return `
+        <h3>FORGET YOUR WIFE</h3>
+        <div class="center">CHOP BAR</div>
+        <hr>
+        <div class="receipt-line"><span>Receipt</span><strong>${receipt.number}</strong></div>
+        <div class="receipt-line"><span>Order</span><strong>${receipt.orderNumber}</strong></div>
+        <div class="receipt-line"><span>Customer</span><strong>${receipt.customerName}</strong></div>
+        <div class="receipt-line"><span>Customer No.</span><strong>${receipt.customerNumber}</strong></div>
+        <hr>
+        ${receipt.items.map(i => `<div class="receipt-line"><span>${i.qty}× ${i.name}</span><strong>${money(i.price * i.qty)}</strong></div>`).join("")}
+        <hr>
+        <div class="receipt-line receipt-total"><strong>TOTAL</strong><strong>${money(receipt.total)}</strong></div>
+        <div class="receipt-line"><span>Payment</span><strong>${receipt.paymentMethod}</strong></div>
+        <div class="receipt-line"><span>Source</span><strong>${receipt.source}</strong></div>
+        <hr>
+        <div class="center">${receipt.date} ${receipt.time}</div>
+        <div class="center">Thank you. Come again!</div>
+      `;
+    }
+    function showReceipt(receipt) {
+      document.getElementById("printReceipt").innerHTML = receiptHtml(receipt);
+      document.getElementById("receiptModal").classList.remove("hidden");
+    }
+    function printCurrentReceipt() {
+      const receiptContent = document.getElementById("printReceipt").innerHTML;
+      if (!receiptContent) {
+        toast("No receipt to print");
+        return;
+      }
+      const printWindow = window.open("", "_blank", "width=420,height=700");
+      if (!printWindow) {
+        toast("Allow pop-ups to print receipts");
+        return;
+      }
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Customer Receipt</title>
+          <style>
+            body { margin: 0; padding: 18px; font-family: "Courier New", monospace; color: #000; }
+            .receipt-preview { width: 320px; margin: 0 auto; }
+            .receipt-preview h3, .receipt-preview .receipt-total { text-align: center; }
+            .receipt-preview h3 { margin: 4px 0; }
+            .receipt-preview .center { text-align: center; }
+            .receipt-preview hr { border: 0; border-top: 1px dashed #333; }
+            .receipt-line { display: flex; justify-content: space-between; gap: 12px; margin: 7px 0; }
+            @page { size: 80mm auto; margin: 4mm; }
+          </style>
+        </head>
+        <body><div class="receipt-preview">${receiptContent}</div></body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.onload = () => {
+        setTimeout(() => printWindow.print(), 100);
+      };
+    }
+    function renderReceipts() {
+      document.getElementById("receiptCount").textContent = receipts.length;
+      document.getElementById("todayReceiptCount").textContent = receipts.filter(r => r.date === today()).length;
+      document.getElementById("receiptsTable").innerHTML = receipts.slice().reverse().map(r => `
+        <tr><td><strong>${r.number}</strong></td><td>${r.orderNumber}</td><td>${r.customerName}<br><small>${r.customerNumber}</small></td>
+        <td><strong>${money(r.total)}</strong></td><td>${r.date}<br><small>${r.time}</small></td>
+        <td><button class="secondary" data-show-receipt="${r.id}">View / Print</button></td></tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:#68766f;padding:30px">No receipts yet</td></tr>';
+      document.querySelectorAll("[data-show-receipt]").forEach(btn => btn.onclick = () => {
+        const receipt = receipts.find(r => r.id === Number(btn.dataset.showReceipt));
+        if (receipt) showReceipt(receipt);
+      });
+    }
+    function save() {
+      localStorage.setItem("fyw_sales", JSON.stringify(sales));
+      localStorage.setItem("fyw_online_orders", JSON.stringify(onlineOrders));
+      localStorage.setItem("fyw_customers", JSON.stringify(customers));
+      localStorage.setItem("fyw_costs", JSON.stringify(costs));
+      localStorage.setItem("fyw_receipts", JSON.stringify(receipts));
+      localStorage.setItem("fyw_availability", JSON.stringify(availability));
+    }
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message; el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+    function getNextCustomerNumber() {
+      const highest = Object.keys(customers).map(k => Number(customers[k].number)).filter(n => !isNaN(n)).reduce((a,b) => Math.max(a,b), 1000);
+      return String(highest + 1);
+    }
+    function findCustomer(name, phone) {
+      const cleanName = (name || "").trim().toLowerCase();
+      const cleanPhone = (phone || "").trim();
+      const foundKey = Object.keys(customers).find(key => {
+        const c = customers[key];
+        return (cleanPhone && c.phone === cleanPhone) || (cleanName && c.name.toLowerCase() === cleanName);
+      });
+      if (foundKey) return customers[foundKey];
+      const customer = { number: getNextCustomerNumber(), name: name.trim() || "Walk-in Customer", phone: phone.trim(), orders: 0 };
+      customers[customer.number] = customer;
+      save();
+      return customer;
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("menuSearch").value.toLowerCase();
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = menuItems.filter(item =>
+        (activeFilter === "All" || item.type === activeFilter) &&
+        item.name.toLowerCase().includes(query)
+      ).map(item => `
+        <div class="food-card ${item.available ? "" : "unavailable"}">
+          <div class="food-top"><div class="food-name">${item.name}</div><span class="food-type">${item.type}</span></div>
+          <div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" data-add="${item.id}" ${item.available ? "" : "disabled"}>+</button></div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-add]").forEach(btn => btn.onclick = () => addToCart(Number(btn.dataset.add)));
+    }
+    function addToCart(id) {
+      const item = menuItems.find(i => i.id === id);
+      if (!item || !item.available) return;
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty++; else cart.push({ ...item, qty: 1 });
+      renderCart();
+    }
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      if (!cart.length) box.innerHTML = '<div class="cart-empty">No items in this order</div>';
+      else box.innerHTML = cart.map(item => `
+        <div class="cart-row">
+          <div><div class="cart-name">${item.name}</div><div class="qty"><button data-minus="${item.id}">−</button><span>${item.qty}</span><button data-plus="${item.id}">+</button></div></div>
+          <div class="cart-price">${money(item.price * item.qty)}</div>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-minus]").forEach(b => b.onclick = () => changeQty(Number(b.dataset.minus), -1));
+      document.querySelectorAll("[data-plus]").forEach(b => b.onclick = () => changeQty(Number(b.dataset.plus), 1));
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById("cartTotal").textContent = money(total);
+      document.getElementById("checkoutTotalPreview").value = money(total);
+    }
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      renderCart();
+    }
+
+    function estimatedCost() {
+      const costTotal = costs.filter(c => c.date === today()).reduce((sum,c) => sum + c.amount, 0);
+      const salesTotal = sales.filter(s => s.date === today()).reduce((sum,s) => sum + s.total, 0);
+      return { costTotal, remaining: Math.max(0, costTotal - salesTotal), profit: Math.max(0, salesTotal - costTotal) };
+    }
+    function renderSales() {
+      const todaySales = sales.filter(s => s.date === today());
+      const todayTotal = todaySales.reduce((sum,s) => sum + s.total, 0);
+      const profit = sales.reduce((sum,s) => sum + s.profit, 0);
+      document.getElementById("todaySales").textContent = money(todayTotal);
+      document.getElementById("posSales").textContent = money(sales.filter(s => s.source === "Counter").reduce((sum,s) => sum + s.total, 0));
+      document.getElementById("counterOnlineSales").textContent = money(sales.filter(s => s.source === "Online").reduce((sum,s) => sum + s.total, 0));
+      document.getElementById("todayOrders").textContent = todaySales.length;
+      document.getElementById("totalProfit").textContent = money(profit);
+      document.getElementById("customerCount").textContent = Object.keys(customers).length;
+      document.getElementById("salesTable").innerHTML = sales.slice().reverse().map(s => `
+        <tr><td><strong>${s.number}</strong></td><td>${s.customerName}<br><small>${s.customerNumber}</small></td>
+        <td>${s.items.map(i => `${i.qty}× ${i.name}`).join("<br>")}</td><td><strong>${money(s.total)}</strong></td>
+        <td class="${s.profit > 0 ? "profit-ok" : "profit-loss"}">${money(s.profit)}</td><td>${s.source}</td>
+        <td>${s.paymentMethod || "Cash"}</td><td><span class="badge paid">${s.status}</span></td><td>${s.time}</td>
+        <td><button class="secondary" data-print-sale="${s.id}">Print</button></td></tr>
+      `).join("") || '<tr><td colspan="10" style="text-align:center;color:#68766f;padding:30px">No sales yet</td></tr>';
+      document.querySelectorAll("[data-print-sale]").forEach(btn => btn.onclick = () => {
+        const sale = sales.find(s => s.id === Number(btn.dataset.printSale));
+        if (!sale) return;
+        let receipt = receipts.find(r => r.saleId === sale.id);
+        if (!receipt) receipt = createReceipt(sale);
+        showReceipt(receipt);
+      });
+    }
+    function renderOrders() {
+      const pending = onlineOrders.filter(o => o.status === "Pending").length;
+      const verified = onlineOrders.filter(o => o.status === "Verified").length;
+      const verifiedSales = onlineOrders.filter(o => o.status === "Verified").reduce((sum,o) => sum + o.total, 0);
+      document.getElementById("pendingCount").textContent = pending;
+      document.getElementById("verifiedCount").textContent = verified;
+      document.getElementById("onlineSales").textContent = money(verifiedSales);
+      document.getElementById("returningCount").textContent = Object.values(customers).filter(c => c.orders > 1).length;
+      document.getElementById("ordersTable").innerHTML = onlineOrders.slice().reverse().map(o => `
+        <tr><td><strong>${o.number}</strong></td><td>${o.customerName}</td><td>${o.customerNumber}</td>
+        <td>${o.items.map(i => `${i.qty}× ${i.name}`).join("<br>")}</td><td><strong>${money(o.total)}</strong></td>
+        <td><span class="badge ${o.status.toLowerCase()}">${o.status}</span></td>
+        <td>${o.status === "Pending" ? `<button class="primary" data-verify="${o.id}">Verify</button>` : `<button class="secondary" disabled>Verified</button>`}</td></tr>
+      `).join("") || '<tr><td colspan="7" style="text-align:center;color:#68766f;padding:30px">No online orders yet</td></tr>';
+      document.querySelectorAll("[data-verify]").forEach(btn => btn.onclick = () => verifyOrder(btn.dataset.verify));
+    }
+    function renderCosts() {
+      document.getElementById("costDate").value = today();
+      document.getElementById("costTable").innerHTML = costs.slice().reverse().map(c => {
+        const daySales = sales.filter(s => s.date === c.date).reduce((sum,s) => sum + s.total, 0);
+        const dayCosts = costs.filter(x => x.date === c.date).reduce((sum,x) => sum + x.amount, 0);
+        const profit = Math.max(0, daySales - dayCosts);
+        return `<tr><td>${c.name}</td><td>${c.date}</td><td><strong>${money(c.amount)}</strong></td><td>${money(daySales)}</td><td class="${profit > 0 ? "profit-ok" : "profit-loss"}">${money(profit)}</td></tr>`;
+      }).join("") || '<tr><td colspan="5" style="text-align:center;color:#68766f;padding:30px">No preparation costs recorded</td></tr>';
+    }
+    function renderAvailability() {
+      document.getElementById("availabilityGrid").innerHTML = menuItems.map(item => `
+        <div class="availability-card"><div><strong>${item.name}</strong><br><small>${item.type}</small></div>
+        <label class="switch"><input type="checkbox" data-available="${item.id}" ${item.available ? "checked" : ""}><span class="slider"></span></label></div>
+      `).join("");
+      document.querySelectorAll("[data-available]").forEach(input => input.onchange = () => {
+        const item = menuItems.find(i => i.id === Number(input.dataset.available));
+        item.available = input.checked;
+        availability[item.id] = item.available;
+        save(); renderMenu();
+        toast(`${item.name} is ${item.available ? "available" : "unavailable"}`);
+      });
+    }
+
+    function verifyOrder(id) {
+      const order = onlineOrders.find(o => String(o.id) === id);
+      if (!order) return;
+      document.getElementById("verifyOrderId").value = id;
+      document.getElementById("onlinePaymentMethod").value = order.requestedPaymentMethod || "Mobile Money";
+      document.getElementById("verifyModal").classList.remove("hidden");
+    }
+    document.getElementById("confirmVerify").onclick = () => {
+      const id = document.getElementById("verifyOrderId").value;
+      const order = onlineOrders.find(o => String(o.id) === id);
+      if (!order || order.status === "Verified") return;
+      order.status = "Verified";
+      const customer = customers[order.customerNumber];
+      if (customer) customer.orders++;
+      const prepCost = costs.filter(c => c.date === today()).reduce((sum,c) => sum + c.amount, 0);
+      const salesBefore = sales.filter(s => s.date === today()).reduce((sum,s) => sum + s.total, 0);
+      const costRemaining = Math.max(0, prepCost - salesBefore);
+      const profit = Math.max(0, order.total - costRemaining);
+      sales.push({
+        id: Date.now(), number: order.number, date: today(), time: new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),
+        customerName: order.customerName, customerNumber: order.customerNumber, items: order.items,
+        total: order.total, profit, source: "Online", status: "Paid",
+        paymentMethod: document.getElementById("onlinePaymentMethod").value
+      });
+      const sale = sales[sales.length - 1];
+      const receipt = createReceipt(sale);
+      save(); renderOrders(); renderSales();
+      document.getElementById("verifyModal").classList.add("hidden");
+      showReceipt(receipt);
+      toast("Order verified and added to sales");
+    }
+
+    document.getElementById("loginForm").onsubmit = e => {
+      e.preventDefault();
+      if (document.getElementById("username").value === "admin" && document.getElementById("password").value === "1234") {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        renderMenu(); renderCart(); renderSales(); renderOrders(); renderCosts(); renderReceipts(); renderAvailability();
+      } else toast("Wrong username or password");
+    };
+    document.getElementById("logoutBtn").onclick = () => {
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    };
+    document.querySelectorAll(".nav-item[data-page]").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(btn.dataset.page + "Page").classList.add("active");
+      document.getElementById("pageTitle").textContent = btn.textContent.trim();
+      if (btn.dataset.page === "sales") renderSales();
+      if (btn.dataset.page === "orders") renderOrders();
+      if (btn.dataset.page === "costs") renderCosts();
+      if (btn.dataset.page === "receipts") renderReceipts();
+    });
+    document.querySelectorAll(".tab").forEach(btn => btn.onclick = () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active"); activeFilter = btn.dataset.filter; renderMenu();
+    });
+    document.getElementById("menuSearch").oninput = renderMenu;
+    document.getElementById("clearCart").onclick = () => { cart = []; renderCart(); };
+    document.getElementById("checkoutBtn").onclick = () => {
+      if (!cart.length) {
+        toast("Add an item to the order first");
+        return;
+      }
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById("checkoutAmount").textContent = money(total);
+      document.getElementById("posCheckoutModal").classList.remove("hidden");
+    };
+    document.getElementById("confirmPosSale").onclick = () => {
+      if (!cart.length) {
+        toast("No items to sell");
+        return;
+      }
+      const name = document.getElementById("posCustomerName").value.trim();
+      const paymentMethod = document.getElementById("posPaymentMethod").value;
+      const customer = findCustomer(name, "");
+      customer.orders++;
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const prepCost = costs.filter(c => c.date === today()).reduce((sum, c) => sum + c.amount, 0);
+      const salesBefore = sales.filter(s => s.date === today()).reduce((sum, s) => sum + s.total, 0);
+      const costRemaining = Math.max(0, prepCost - salesBefore);
+      const profit = Math.max(0, total - costRemaining);
+
+      sales.push({
+        id: Date.now(),
+        number: "FYW-" + String(sales.length + 1).padStart(4, "0"),
+        date: today(),
+        time: new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}),
+        customerName: customer.name,
+        customerNumber: customer.number,
+        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
+        total,
+        profit,
+        source: "Counter",
+        status: "Paid",
+        paymentMethod
+      });
+
+      const sale = sales[sales.length - 1];
+      const receipt = createReceipt(sale);
+      cart = [];
+      save();
+      renderCart();
+      renderSales();
+      renderReceipts();
+      document.getElementById("posCustomerName").value = "";
+      document.getElementById("posCheckoutModal").classList.add("hidden");
+      showReceipt(receipt);
+      toast("POS sale completed");
+    };
+    document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => document.getElementById(btn.dataset.close).classList.add("hidden"));
+    document.getElementById("printReceiptBtn").onclick = printCurrentReceipt;
+
+    document.getElementById("onlinePageLink").onclick = e => {
+      e.preventDefault();
+      document.getElementById("onlineFood").innerHTML = menuItems.filter(i => i.available).map(i => `<option value="${i.id}">${i.name} — ${money(i.price)}</option>`).join("");
+      document.getElementById("onlineModal").classList.remove("hidden");
+    };
+    document.getElementById("submitOnlineOrder").onclick = () => {
+      const name = document.getElementById("onlineName").value.trim();
+      const phone = document.getElementById("onlinePhone").value.trim();
+      if (!name || !phone) return toast("Enter name and phone number");
+      const item = menuItems.find(i => i.id === Number(document.getElementById("onlineFood").value));
+      const qty = Math.max(1, Number(document.getElementById("onlineQty").value));
+      if (!item) return toast("Choose an available dish");
+      const found = Object.values(customers).find(c => c.phone === phone);
+      const customer = found || findCustomer(name, phone);
+      if (found) { found.name = name; found.orders = found.orders || 0; save(); }
+      onlineOrders.push({
+        id: Date.now(), number: "ON-" + String(onlineOrders.length + 1).padStart(4,"0"),
+        date: today(), customerName: name, customerNumber: customer.number,
+        items: [{ id:item.id, name:item.name, qty, price:item.price }],
+        total: item.price * qty, status:"Pending", note: document.getElementById("onlineNote").value,
+        requestedPaymentMethod: document.getElementById("onlineOrderPayment").value
+      });
+      save(); renderOrders();
+      document.getElementById("onlineModal").classList.add("hidden");
+      document.getElementById("onlineName").value = ""; document.getElementById("onlinePhone").value = "";
+      toast("Order submitted — waiting for verification");
+    };
+
+    document.getElementById("addCostBtn").onclick = () => {
+      const name = document.getElementById("costName").value.trim();
+      const amount = Number(document.getElementById("costAmount").value);
+      const date = document.getElementById("costDate").value;
+      if (!name || amount <= 0 || !date) return toast("Enter a batch name and valid cost");
+      costs.push({ id:Date.now(), name, amount, date });
+      save(); renderCosts();
+      document.getElementById("costName").value = ""; document.getElementById("costAmount").value = "";
+      toast("Preparation cost recorded");
+    };
+  </script>
+</body>
+</html>
